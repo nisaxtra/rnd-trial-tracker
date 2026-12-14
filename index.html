@@ -299,7 +299,7 @@
                 </div>
 
                 <form id="identityForm" onsubmit="saveIdentityAndNext(event)" class="p-4 sm:p-6 space-y-4 sm:space-y-5">
-                    <button type="button" onclick="pickPhoto('identity')" class="w-full min-h-[48px] rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center gap-2"><i data-lucide="camera" class="w-5 h-5"></i><span>Isi dari Foto Kartu</span></button>
+                    <div class="flex gap-2"><button type="button" onclick="pickPhoto('identity', true)" class="flex-1 min-h-[48px] rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center gap-2"><i data-lucide="camera" class="w-5 h-5"></i><span>Ambil Foto</span></button><button type="button" onclick="pickPhoto('identity')" class="min-h-[48px] px-4 rounded-xl border-2 border-slate-300 bg-white text-slate-700 font-bold text-sm flex items-center justify-center gap-2"><i data-lucide="image" class="w-5 h-5"></i><span>Galeri</span></button></div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Tanggal Trial <span class="text-rose-500">*</span></label>
@@ -1827,7 +1827,7 @@
                         </div>
 
                         <div class="p-4 sm:p-6 space-y-5 sm:space-y-6">
-                            <button type="button" onclick="pickPhoto('step', ${sIdx})" class="w-full min-h-[52px] rounded-2xl bg-slate-900 active:scale-[0.99] text-white font-bold text-sm flex items-center justify-center gap-2"><i data-lucide="camera" class="w-5 h-5"></i><span>Isi dari Foto</span></button>
+                            <div class="flex gap-2"><button type="button" onclick="pickPhoto('step', ${sIdx}, true)" class="flex-1 min-h-[52px] rounded-2xl bg-slate-900 active:scale-[0.99] text-white font-bold text-sm flex items-center justify-center gap-2"><i data-lucide="camera" class="w-5 h-5"></i><span>Ambil Foto</span></button><button type="button" onclick="pickPhoto('step', ${sIdx})" class="min-h-[48px] px-4 rounded-xl border-2 border-slate-300 bg-white text-slate-700 font-bold text-sm flex items-center justify-center gap-2"><i data-lucide="image" class="w-5 h-5"></i><span>Galeri</span></button></div>
                             <div>
                                 <h4 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                                     <i data-lucide="sliders" class="w-4 h-4 text-amber-600 shrink-0"></i>
@@ -2565,11 +2565,14 @@
 
         // ---- Isi dari foto ----
         let photoTarget = null;
-        function pickPhoto(kind, stepIndex) {
+        function pickPhoto(kind, stepIndex, useCamera) {
             if (!currentTrial) return;
             if (!PHOTO_URL) return showToast("Fitur foto belum diaktifkan.", "info");
             photoTarget = { kind, trialId: currentTrial.id, uid: kind === "step" ? currentTrial.steps[stepIndex].uid : null };
-            document.getElementById("photoInput").click();
+            const input = document.getElementById("photoInput");
+            if (useCamera) input.setAttribute("capture", "environment");
+            else input.removeAttribute("capture");
+            input.click();
         }
         async function shrinkPhoto(file) {
             const img = await createImageBitmap(file);
